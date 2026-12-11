@@ -224,8 +224,9 @@ func newToolsHandler(collector *client.Client, actions bool, route ...mcp.Middle
 		return nil, err
 	}
 	// auditToolCalls stays outermost: it reads the caller from a context
-	// that cancelWithRequest has not cancelled yet.
-	server.AddReceivingMiddleware(append([]mcp.Middleware{auditToolCalls, cancelWithRequest}, route...)...)
+	// that cancelWithRequest has not cancelled yet. OmitNullArguments reads
+	// an argument sent as null as not sent, before the schema of the tool.
+	server.AddReceivingMiddleware(append([]mcp.Middleware{auditToolCalls, cancelWithRequest, tools.OmitNullArguments}, route...)...)
 	for _, register := range []func(*tools.Registrar, *core.Service) error{
 		tools.RegisterClusterTools, tools.RegisterNodeTools, tools.RegisterServiceTools, tools.RegisterServiceActionTools, tools.RegisterAlertTools, tools.RegisterCheckTools, tools.RegisterPackageTools, tools.RegisterCollectorEventTools, tools.RegisterComplianceTools, tools.RegisterComplianceModulesetTools, tools.RegisterComplianceRulesetTools, tools.RegisterFiltersetTools, tools.RegisterStorageTools, tools.RegisterNodeActionQueueTools, tools.RegisterIPTools, tools.RegisterTagTools, tools.RegisterAppTools, tools.RegisterFindTools, tools.RegisterRequestTools, tools.RegisterOrchestrationTools, tools.RegisterFormTools, tools.RegisterSysreportTools, tools.RegisterGroupTools, tools.RegisterAIContentTools,
 	} {
